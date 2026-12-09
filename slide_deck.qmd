@@ -42,7 +42,7 @@ AI handles the technical work better, but struggles with ideas and research judg
 
 AI models rated 912 AI-written economics papers and 41 published papers [@li2026]
 
-They also rated scored equally high on execution, but fewer ideas reached top-journal level
+Published papers scored higher on both, but the gap was much larger for ideas than for execution
 
 \studycardend
 
@@ -113,7 +113,7 @@ They name the "secret advantage" (36%) and the worry that their job may be cut (
 \begin{center}
 \begin{tikzpicture}[x=2.75cm]
   \draw[line width=1.2pt, whu_blue] (0,0) -- (4,0);
-  \foreach \x/\l in {0/\textbf{No AI use}, 1/AI audits our work, 2/AI assists with our tasks, 3/{AI executes, we verify}, 4/\textbf{Full delegation of all research}} {
+  \foreach \x/\l in {0/\textbf{No AI use}, 1/AI audits our work, 2/AI assists with our tasks, 3/{AI executes, we decide}, 4/\textbf{Full automation of all research}} {
     \fill[whu_blue] (\x,0) circle (4pt);
     \node[below=7pt, align=center, text width=2.4cm, font=\small, text=whu_anthracite] at (\x,0) {\l};
   }
@@ -181,7 +181,7 @@ They name the "secret advantage" (36%) and the worry that their job may be cut (
 \end{tikzpicture}
 \end{center}
 ```
-## To solve this, we need to understand a few basics about AI tooling first
+## Basics of AI tooling
 
 ```{=latex}
 \begin{center}
@@ -192,19 +192,20 @@ They name the "secret advantage" (36%) and the worry that their job may be cut (
 ]
   % one row per term: the term on the left, its definition on the right
   \foreach \i/\t/\d in {
-    0/Harness/{The software around an LLM that lets it read files, run code,\\ and search the web (e.g., Claude Code, Codex, dsh, and Pi)},
+    0/Harness/{The software around an LLM that lets it read files, run code,\\ and search the web (e.g., Claude Code or Codex)},
     1/Agent/{An LLM in a harness that works on a task independently\\ and chooses its own steps},
     2/Skill/{A folder with an instruction file (and at times templates, context,\\ or scripts) that tells any model how to do a specific task},
-    3/{AGENTS.md\\[-1pt]{\small\mdseries (CLAUDE.md)}}/{A text file with our rules and the work process that the\\ agent reads at the start of every session}
+    3/{MCP server}/{A server that lets an agent search and fetch from one outside\\ system or data source (e.g., Crossref or a library catalogue)},
+    4/{AGENTS.md\\[-1pt]{\small\mdseries (CLAUDE.md)}}/{A text file with our rules and the work process that the\\ agent reads at the start of every session}
   } {
-    \fill[card] (-6.95,-1.32*\i) rectangle (6.95,-1.32*\i+1.14);
-    \node[term] at (-6.6,-1.32*\i+0.57) {\t};
-    \node[defn] at (-3.8,-1.32*\i+0.57) {\d};
+    \fill[card] (-6.95,-1.1*\i) rectangle (6.95,-1.1*\i+0.98);
+    \node[term] at (-6.6,-1.1*\i+0.49) {\t};
+    \node[defn] at (-3.8,-1.1*\i+0.49) {\d};
   }
-  % a smaller row for the tooling that the four terms leave out: outline only, grey label
-  \draw[rounded corners=6pt,line width=0.8pt,dash pattern=on 3pt off 2pt,whu_lightblue!60] (-6.95,-4.76) rectangle (6.95,-4.14);
-  \node[term,font=\normalsize\bfseries,text=whu_anthracite] at (-6.6,-4.45) {Other tooling};
-  \node[defn,font=\small] at (-3.8,-4.45) {MCP, evals, hooks, memory, context, sandboxes, mods};
+  % a smaller row for the tooling that the five terms leave out: outline only, grey label
+  \draw[rounded corners=6pt,line width=0.8pt,dash pattern=on 3pt off 2pt,whu_lightblue!60] (-6.95,-5.0) rectangle (6.95,-4.44);
+  \node[term,font=\normalsize\bfseries,text=whu_anthracite] at (-6.6,-4.72) {Other tooling};
+  \node[defn,font=\small] at (-3.8,-4.72) {Evals, hooks, memory, context, sandboxes, mods};
 \end{tikzpicture}
 \end{center}
 ```
@@ -222,7 +223,7 @@ They name the "secret advantage" (36%) and the worry that their job may be cut (
     It should help us set well-defined goals and structured processes, which is what reproducible research requires: A clear methodological approach.};
 
   \node[row] (t2) at ($(t1.south west)+(0,-0.76)$) {{\large\bfseries\color{whu_blue} Clear roles for humans and agents}\\[1pt]
-    It should optimize where human judgment is needed/valuable and where \mbox{routine} steps can be delegated to agents (i.e., steps in which the inputs fix the result).};
+    It should keep the judgment calls with us, at gates designed in advance, and automate the \mbox{routine} steps (i.e., steps in which the inputs fix the result), which need not be verified by us because a check with a fixed answer (e.g., a DOI that resolves) shows whether they are right.};
 
   \begin{scope}[on background layer]
     \fill[card] ($(t1.north west)+(-1.5,0.18)$) rectangle ($(t1.south east)+(0.5,-0.18)$);
@@ -316,7 +317,7 @@ A written work process keeps the researcher in the loop.\\[2pt]
   % one row per principle: the principle on top, its one-line explanation below
   \foreach \i/\t/\d in {
     0/{One process, fewer agents}/{One process sets the steps; the skill that matches the task tells the model how to do it},
-    1/{Agents execute, and I verify}/{A step is handed over in full only when its inputs fix the result},
+    1/{Agents do the routine work, and I make the judgment calls}/{A step is handed over in full only when its inputs fix the result},
     2/{Non-routine work stays with the main model and its peers, and judgment with me}/{Helper models receive routine work only},
     3/{Rules that must always hold are enforced by code}/{A model can forget a written rule, whereas a script that blocks an action cannot},
     4/{The simplest mechanism comes first}/{A line in AGENTS.md, then context, then a skill, then a script that enforces a rule}
@@ -344,16 +345,41 @@ A written work process keeps the researcher in the loop.\\[2pt]
 
 **Purpose:** Execute a preliminary revision of a paper based on comments.
 
-- **Skill:** The response-letter template, reference checks, and a script to order the tasks
+- **Skill:** The response-letter template, my standards for responses, and reference checks
 - **Input:** I give it the paper, reviewer/editor/discussant comments, and optional instructions
 - **Intent:** The main model writes how it reads my request, and I correct it (1st gate)
 - **Plan:** The main model turns each comment into a task and sets the order of the changes
 - **Review:** A peer model reviews the plan with fresh eyes, and the main model revises it
-- **Execute:** The main model edits the paper and drafts preliminary responses to the comments,\
-  and a helper model verifies new references
+- **Execute:** Helper models fetch papers through an MCP server and look up new references in Crossref; the main model edits the paper and drafts preliminary responses
 - **Review:** The main model reviews its revisions and corrects them
-- **Audit:** A helper model checks that each comment is addressed correctly (at most 3 rounds)
+- **Audit:** A helper model checks that each comment is addressed and that each new reference resolves (at most 3 rounds)
 - **Result:** I process each change, the response, and points left open (2nd gate)
+
+## How does the setup grow?
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+  card/.style={rounded corners=6pt,fill=whu_lightblue!10},
+  term/.style={anchor=west,align=left,text width=6.2cm,inner sep=0pt,font=\normalsize\bfseries,text=whu_blue},
+  defn/.style={anchor=west,align=left,text width=6.6cm,inner sep=0pt,font=\small,text=whu_anthracite}
+]
+  % one row per step: the condition on the left, what the setup gets on the right
+  \foreach \i/\t/\d in {
+    0/{To start}/{A harness with an AGENTS.md that sets the two gates},
+    1/{A task recurs and its inputs fix its result}/{It gets its own skill},
+    2/{Agents cite from memory instead of looking sources up}/{They get an MCP server for those sources (e.g., Crossref)},
+    3/{A rule must never be broken}/{It gets a script that enforces it}
+  } {
+    \fill[card] (-6.95,-1.06*\i) rectangle (6.95,-1.06*\i+0.9);
+    \node[term] at (-6.6,-1.06*\i+0.45) {\t};
+    \node[defn] at (0.0,-1.06*\i+0.45) {\d};
+  }
+\end{tikzpicture}
+\end{center}
+```
+
+The judgment calls at the gates stay with the researcher. As models improve, more steps get a check with a fixed answer and can move into the tooling.
 
 ## "Starter" skills repository
 
@@ -527,7 +553,7 @@ Thus, we let Jev classify how the chatbot behaves in each reply, either to creat
   \fill[whu_lightblue!18, rounded corners=6pt] (0.5,-1.55) rectangle (3.5,0.62);
   \node[font=\bfseries, text=whu_blue] at (2,0.92) {My answer};
   \draw[line width=1.2pt, whu_blue] (0,0) -- (4,0);
-  \foreach \x/\l in {0/\textbf{No AI use}, 1/AI audits our work, 2/AI assists with our tasks, 3/{AI executes, we verify}, 4/\textbf{Full delegation of all research}} {
+  \foreach \x/\l in {0/\textbf{No AI use}, 1/AI audits our work, 2/AI assists with our tasks, 3/{AI executes, we decide}, 4/\textbf{Full automation of all research}} {
     \fill[whu_blue] (\x,0) circle (4pt);
     \node[below=7pt, align=center, text width=2.4cm, font=\small, text=whu_anthracite] at (\x,0) {\l};
   }
