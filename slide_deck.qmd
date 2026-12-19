@@ -290,16 +290,10 @@ A written work process keeps the researcher in the loop.\\[2pt]
 {\small The process still calls agents: helper models for routine steps.}
 \end{center}
 
-## My work process (simple and extended)
+## My work process
 
 \begin{center}
-\begin{tikzpicture}
-  % both pictures at the same scale; the simple one is moved right so that Plan lines up
-  \node[anchor=north west,inner sep=0pt] (ext) at (0,0) {\includegraphics[scale=0.6]{images/work_process.pdf}};
-  \node[anchor=south west,inner sep=0pt] (simple) at ([xshift=1.302cm,yshift=0.3cm]ext.north west) {\includegraphics[scale=0.6]{images/work_process_simple.pdf}};
-  \node[anchor=north west,inner sep=0pt,font=\bfseries,text=whu_blue] at (simple.north west -| ext.north west) {Simple};
-  \node[anchor=north west,inner sep=0pt,font=\bfseries,text=whu_blue] at (ext.north west) {Extended};
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{images/work_process_six_steps.pdf}
 \end{center}
 
 ## Principles for my setup
@@ -315,7 +309,7 @@ A written work process keeps the researcher in the loop.\\[2pt]
   \foreach \i/\t/\d in {
     0/{One process, fewer agents}/{One process sets the steps; the skill that matches the task tells the model how to do it},
     1/{Agents do the routine work, and I make the judgment calls}/{A step is handed over in full only when its inputs fix the result},
-    2/{Non-routine work stays with the main model and its peers, and judgment with me}/{Helper models receive routine work only},
+    2/{Non-routine work stays with the main and reviewing models, and judgment with me}/{Helper models receive routine work only},
     3/{Rules that must always hold are enforced by code}/{A model can forget a written rule, whereas a script that blocks an action cannot},
     4/{The simplest mechanism comes first}/{A line in AGENTS.md, then context, then a skill, then a script that enforces a rule}
   } {
@@ -334,23 +328,22 @@ A written work process keeps the researcher in the loop.\\[2pt]
 - **Skill:** The checklists, the scripts that check references and numbers, and the report template
 - **Input:** I give it the paper, any other materials, and optional instructions
 - **Reading:** The main model states how it reads my request and starts at once
-- **Execute:** Four helper models each check one part (references, tables, text, response letter)
+- **Work:** Four helper models each check one part (references, tables, text, response letter)
 - **Check:** The main model confirms each finding in the paper and writes one report
-- **Result:** I check the final report, which ranks each mistake with its location
+- **Result:** I read the final report, which ranks each mistake with its location
 
 ## Non-routine example: a paper revision
 
 **Purpose:** Execute a preliminary revision of a paper based on comments.
 
 - **Skill:** The response-letter template, my standards for responses, and reference checks
-- **Input:** I give it the paper, reviewer/editor/discussant comments, and optional instructions
-- **Intent:** The main model writes how it reads my request, and I correct it (1st gate)
+- **Input:** I give it the paper, the comments (e.g., from a discussant or a co-author), and optional instructions
+- **Order:** The main model writes how it reads my request, and I correct it (1st gate)
 - **Plan:** The main model turns each comment into a task and sets the order of the changes
-- **Review:** A peer model reviews the plan with fresh eyes, and the main model revises it
-- **Execute:** Helper models fetch papers through an MCP server and look up new references in Crossref; the main model edits the paper and drafts preliminary responses
-- **Review:** The main model reviews its revisions and corrects them
-- **Audit:** A helper model checks that each comment is addressed and that each new reference resolves (at most 3 rounds)
-- **Result:** I process each change, the response, and points left open (2nd gate)
+- **Independent review:** The reviewing model judges the plan, and the main model improves it
+- **Work:** Helper models fetch papers through an MCP server and look up new references in Crossref; the main model edits the paper, drafts preliminary responses, and reads the result as I will read it
+- **Check:** A helper model checks that each comment is addressed and that each new reference resolves, and the main model repairs the errors
+- **Decision:** I process each change, the response, and points left open (2nd gate)
 
 ## How does the setup grow?
 
@@ -364,7 +357,7 @@ A written work process keeps the researcher in the loop.\\[2pt]
   % one row per step: the condition on the left, what the setup gets on the right
   \foreach \i/\t/\d in {
     0/{To start}/{A harness with an AGENTS.md that sets the two gates},
-    1/{A task recurs and its inputs fix its result}/{It gets its own skill},
+    1/{A task recurs}/{It gets its own skill},
     2/{Agents cite from memory instead of looking sources up}/{They get an MCP server for those sources (e.g., Crossref)},
     3/{A rule must never be broken}/{It gets a script that enforces it}
   } {
