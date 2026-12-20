@@ -338,9 +338,10 @@ A written work process keeps the researcher in the loop.\\[2pt]
 
 - **Skill:** The response-letter template, my standards for responses, and reference checks
 - **Input:** I give it the paper, the comments (e.g., from a discussant or a co-author), and optional instructions
-- **Order:** The main model writes how it reads my request, and I correct it (1st gate)
+- **Order:** The main model writes how it reads my request
 - **Plan:** The main model turns each comment into a task and sets the order of the changes
 - **Independent review:** The reviewing model judges the plan, and the main model improves it
+- **Approval:** I read a short summary of the plan and say yes or what must change (1st gate)
 - **Work:** Helper models fetch papers through an MCP server and look up new references in Crossref; the main model edits the paper, drafts preliminary responses, and reads the result as I will read it
 - **Check:** A helper model checks that each comment is addressed and that each new reference resolves, and the main model repairs the errors
 - **Decision:** I process each change, the response, and points left open (2nd gate)
